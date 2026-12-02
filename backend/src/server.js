@@ -256,6 +256,7 @@ wss.on('connection', (ws) => {
                     opponent.send(JSON.stringify({ type: 'opponent_left' }));
                 }
                 games.delete(roomCode);
+                availableRooms.delete(roomCode);
             }
         }
     });
