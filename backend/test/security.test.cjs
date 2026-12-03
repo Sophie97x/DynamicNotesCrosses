@@ -40,3 +40,20 @@ for(const transition of ['create','join'])test(`moving from queue to ${transitio
  send(b,{type:'getRooms'});await b.next('availableRooms');b.clear('stats');
  send(b,{type:'getStats'});assert.equal((await b.next('stats')).playersInQueue,1);
 });
+
+test('a waiting room disappears after its host disconnects', async () => {
+    const observer = await connect();
+    const host = await connect();
+    send(host, { type: 'createRoom' });
+    const { roomCode } = await host.next('roomCreated');
+
+    send(observer, { type: 'getRooms' });
+    assert.ok((await observer.next('availableRooms')).rooms.includes(roomCode));
+    observer.clear('stats');
+
+    const disconnected = observer.next('stats');
+    host.close();
+    await disconnected;
+    send(observer, { type: 'getRooms' });
+    assert.ok(!(await observer.next('availableRooms')).rooms.includes(roomCode));
+});
